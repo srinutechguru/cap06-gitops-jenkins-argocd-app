@@ -1,0 +1,19 @@
+================================================================================
+cap06-gitops-jenkins-argocd-app — JENKINS CI-ONLY GITOPS RUNBOOK
+================================================================================
+
+1. Required Jenkins Credentials (NO kubeconfig needed!)
+   - sonarqube-token   (Secret text)       -> http://localhost:9000
+   - dockerhub-creds   (Username/Password) -> srinutechguru
+   - github-creds      (Username/Password — PAT with repo write scope)
+   - slack-webhook-url (Secret text)       -> #srinutechguru-cicd
+
+2. Create Pipeline Job
+   - Name: cap06-gitops-ci
+   - Repo: https://github.com/srinutechguru/cap06-gitops-jenkins-argocd-app.git
+   - Script Path: Jenkinsfile
+
+3. Promote Across Higher Environments (Pure GitOps via PR)
+   ./scripts/promote.sh qa v1.0.<BUILD_NUMBER>
+   git commit -am "chore(promote): promote cap06 qa to v1.0.<BUILD_NUMBER>"
+   # Open PR -> review -> merge to main -> ArgoCD auto-syncs cap06-qa
