@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cap06-gitops-app
+  labels:
+    app: cap06-gitops-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cap06-gitops-app
+  template:
+    metadata:
+      labels:
+        app: cap06-gitops-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: cap06-gitops-app
+          image: srinutechguru/cap06-gitops-app:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: APP_ENV
+              value: "dev"
+            - name: APP_VERSION
+              value: "v1.0.0"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"

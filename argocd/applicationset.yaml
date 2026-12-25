@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cap06-gitops-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: cap06-dev
+          - env: qa
+            namespace: cap06-qa
+          - env: perf
+            namespace: cap06-perf
+          - env: uat
+            namespace: cap06-uat
+          - env: pre-prod
+            namespace: cap06-pre-prod
+          - env: prod
+            namespace: cap06-prod
+  template:
+    metadata:
+      name: "cap06-{{env}}"
+      labels:
+        app: cap06-gitops-jenkins-argocd-app
+        env: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: "https://github.com/srinutechguru/cap06-gitops-jenkins-argocd-app.git"
+        targetRevision: main
+        path: "k8s/overlays/{{env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
