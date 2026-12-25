@@ -1,0 +1,22 @@
+================================================================================
+cap06-gitops-jenkins-argocd-app — METHOD 2: AWS EKS HELM ARGOCD RUNBOOK
+================================================================================
+
+1. Deploy ArgoCD (argo-cd chart 7.6.8) via Terraform Helm Provider
+   cd terraform/method2-aws-eks
+   terraform init
+   terraform validate
+   terraform plan
+   terraform apply -auto-approve
+
+2. Retrieve Initial ArgoCD Admin Password
+   kubectl -n argocd get secret argocd-initial-admin-secret \
+     -o jsonpath="{.data.password}" | base64 -d && echo ""
+
+3. Deploy ApplicationSet & Verify Production Overlay
+   kubectl apply -f ../../argocd/applicationset.yaml
+   kubectl get hpa,pdb,ingress -n cap06-prod
+
+4. Cleanup
+   kubectl delete -f ../../argocd/applicationset.yaml
+   terraform destroy -auto-approve

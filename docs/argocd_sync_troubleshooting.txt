@@ -1,0 +1,16 @@
+================================================================================
+cap06-gitops-jenkins-argocd-app — ARGOCD SYNC TROUBLESHOOTING
+================================================================================
+
+1. Check Application Sync & Health Details
+   kubectl describe application cap06-dev -n argocd
+
+2. Force Hard Refresh (Clear Git Cache)
+   kubectl annotate application cap06-dev -n argocd \
+     argocd.argoproj.io/refresh=hard --overwrite
+
+3. Roll Back Bad Release (Pure GitOps)
+   git log --oneline -n 5
+   git revert <BAD_COMMIT_SHA> --no-edit
+   git push origin main
+   # ArgoCD detects the revert and self-heals the cluster automatically.
